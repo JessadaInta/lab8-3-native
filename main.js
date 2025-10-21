@@ -238,3 +238,27 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   app.isQuiting = true;
 });
+
+function playSound() {
+  const audio = new Audio('./assets/alert.mp3');
+  audio.play().catch(() => {});
+}
+
+window.nativeAPI.onStatusChangedFromTray((data) => {
+  console.log('🎧 Status changed from tray:', data);
+  const { newStatus } = data;
+  window.nativeAPI.showNotification('สถานะเปลี่ยนแล้ว', `สถานะใหม่: ${newStatus}`);
+  playSound();
+});
+
+
+function updateTrayTooltip() {
+  const availableCount = agents.filter(a => a.status === 'Available').length;
+  tray.setToolTip(`Agent Wallboard - ${availableCount} available`);
+}
+
+// ตัวอย่างการ sync จาก renderer
+ipcMain.on('agent-status-updated', (event, updatedAgents) => {
+  agents = updatedAgents;
+  updateTrayTooltip();
+});
